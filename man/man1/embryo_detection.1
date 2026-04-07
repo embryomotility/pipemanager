@@ -1,0 +1,95 @@
+.TH EMBRYO_DETECTION 1 "2026-04-07" "pipemanager" "Pipeline Manager Manual"
+.SH NAME
+embryo_detection \- run the embryo detection pipeline on a dataset
+.SH SYNOPSIS
+.B embryo_detection.sh
+.B \-d
+.I data_dir
+.RB [ \-t
+.IR tag ]
+.SH DESCRIPTION
+.B embryo_detection.sh
+loads a detection image from the specified data directory into shared memory
+and runs the embryo detection model using ROI and model parameters read from
+the EMOTILITY configuration file.
+.PP
+The pipeline
+.I tag
+identifies which section of the config file to read parameters from.
+If not provided via
+.BR \-t ,
+the tag is read from
+.I data_dir/.pipetags
+\(em a TOML file expected to contain a line of the form:
+.PP
+.RS
+.nf
+tag = "embryo_bf"
+.fi
+.RE
+.PP
+If the tag cannot be determined from either source, the script exits with an
+error and prompts the user to supply one.
+.SH OPTIONS
+.TP
+.BI \-d " data_dir"
+Path to the dataset directory. This argument is required.
+.TP
+.BI \-t " tag"
+Pipeline and config section tag. Optional. If omitted, the tag is read from
+.IR data_dir /.pipetags .
+.SH ENVIRONMENT
+.TP
+.B EMOTILITY_CFG
+Path to the EMOTILITY configuration file. Must be set before running this
+script. The config file is an INI-style file parsed with Python's
+.BR configparser ,
+using extended interpolation. The section identified by
+.I tag
+must contain the keys
+.BR model_path_detection ,
+.BR roi_x ,
+and
+.BR roi_y .
+.SH FILES
+.TP
+.I data_dir/.pipetags
+Optional TOML file used to resolve the pipeline tag when
+.B \-t
+is not provided. Must contain a line of the form:
+.nf
+    tag = "<value>"
+.fi
+.TP
+.I /dev/shm/detection_image.npy
+Temporary file used to pass the loaded detection image to the detection
+process via shared memory. Overwritten on each run.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Missing required argument, unknown option, or tag could not be resolved.
+.SH EXAMPLES
+Run detection using the tag defined in
+.IR .pipetags :
+.PP
+.RS
+.nf
+embryo_detection.sh -d /data/experiment_01
+.fi
+.RE
+.PP
+Run detection with an explicit tag:
+.PP
+.RS
+.nf
+embryo_detection.sh -d /data/experiment_01 -t embryo_bf
+.fi
+.RE
+.SH AUTHOR
+Christopher Brittin <"cabritin" at "gmail." "com">
+.SH SEE ALSO
+.BR load_image_data (1),
+.BR run_embryo_detection (1)

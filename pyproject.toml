@@ -1,0 +1,13 @@
+[project]
+name = "pipemanager"
+version = "0.1.0"
+description = "Headless pipeline script discovery, registry, and execution engine"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+pipemanager = "pipemanager.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.backends.legacy:build"

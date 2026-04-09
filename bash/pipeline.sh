@@ -31,33 +31,36 @@ cfg=$EMOTILITY_CFG
 tag=""
 data_dir=""
 subcmd=""
+use_ram=false
 tmp_detection_path=/dev/shm/detection_image.npy
 tmp_burst_path=/dev/shm/burst_data.npy
 tmp_mask_path=/dev/shm/masks.npy
+tmp_image_path=/dev/shm/image_data.npy
  
 
 usage() {
-    echo "Usage: $0 -s <detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst> -d <data_dir> [-t <tag>]"
+    echo "Usage: $0 -s <detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation> -d <data_dir> [-t <tag>] [-r]"
     exit 1
 }
 
-while getopts ":s:t:d:" opt; do
+while getopts ":s:t:d:r" opt; do
     case $opt in
         s) subcmd="$OPTARG" ;;
         t) tag="$OPTARG" ;;
         d) data_dir="$OPTARG" ;;
+        r) use_ram=true ;;
         :) echo "Error: -$OPTARG requires an argument"; usage ;;
         \?) echo "Error: unknown option -$OPTARG"; usage ;;
     esac
 done
 
 if [[ -z "$subcmd" ]]; then
-    echo "Error: -s <subcommand> is required (detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst)"
+    echo "Error: -s <subcommand> is required (detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|view_burst|update_validation)"
     usage
 fi
 
-if [[ "$subcmd" != "detect" && "$subcmd" != "stage_fold" && "$subcmd" != "stage_hatch" && "$subcmd" != "pixel_change" && "$subcmd" != "motility_fit" && "$subcmd" != "load_burst" && "$subcmd" != "rm_burst" ]]; then
-    echo "Error: unknown subcommand '$subcmd' (expected: detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst)"
+if [[ "$subcmd" != "detect" && "$subcmd" != "stage_fold" && "$subcmd" != "stage_hatch" && "$subcmd" != "pixel_change" && "$subcmd" != "motility_fit" && "$subcmd" != "load_burst" && "$subcmd" != "rm_burst" && "$subcmd" != "load_image" && "$subcmd" != "rm_image" && "$subcmd" != "view_burst" && "$subcmd" != "view_image" && "$subcmd" != "update_validation" ]]; then
+    echo "Error: unknown subcommand '$subcmd' (expected: detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation)"
     usage
 fi
 
@@ -94,8 +97,10 @@ case "$subcmd" in
     stage_fold)
         resnet_checkpoint=$(cfg_get model_path_stage_resnet_checkpoint)
         resnet1d_checkpoint=$(cfg_get model_path_stage_resnet1d_checkpoint)
+	magnification=$(cfg_get magnification)
+	roi=$(cfg_get roi_x)
 
-        run_embryo_fold_predict --burst_data $tmp_burst_path --masks $tmp_mask_path -d $data_dir --resnet_checkpoint $resnet_checkpoint --resnet1d_checkpoint $resnet1d_checkpoint -m run
+        run_embryo_fold_predict --burst_data $tmp_burst_path --masks $tmp_mask_path -d $data_dir --resnet_checkpoint $resnet_checkpoint --resnet1d_checkpoint $resnet1d_checkpoint --magnification $magnification --roi_size $roi -m run
         ;;
 
     pixel_change)
@@ -127,5 +132,35 @@ case "$subcmd" in
         rm $tmp_mask_path
         ;;
 
+    load_image)
+        load_image_data -t $tag -d $data_dir -m struct_burst_image -o $tmp_image_path
+        ;;
+
+    rm_image)
+        rm $tmp_image_path
+        ;;
+
+    view_burst)
+        view_burst_data --array $tmp_burst_path --masks $tmp_mask_path -d $data_dir --stage --hatch
+        ;;
+
+    view_image)
+        if [[ "$use_ram" == true ]]; then
+            view_image_data --image $tmp_image_path -d $data_dir
+        else
+            view_image_data -d $data_dir
+        fi
+        ;;
+
+    update_validation)
+        resnet_checkpoint=$(cfg_get model_path_stage_resnet_checkpoint)
+        resnet1d_checkpoint=$(cfg_get model_path_stage_resnet1d_checkpoint)
+	magnification=$(cfg_get magnification)
+	roi=$(cfg_get roi_x)
+        model_path=$(cfg_get model_path_hatch)
+
+        run_embryo_fold_predict --burst_data $tmp_burst_path --masks $tmp_mask_path -d $data_dir --resnet_checkpoint $resnet_checkpoint --resnet1d_checkpoint $resnet1d_checkpoint --magnification $magnification --roi_size $roi -m validate
+        run_embryo_hatch --burst_data $tmp_burst_path -d $data_dir --model_path $model_path -m validate
+        ;;
 
 esac

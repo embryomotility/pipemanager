@@ -29,6 +29,10 @@ def path_tmp_burst_data() -> Path:
     return _shm_dir() / 'burst_data.npy'
 
 
+def path_tmp_image_data() -> Path:
+    return _shm_dir() / 'image_data.npy'
+
+
 def path_tmp_masks() -> Path:
     return _shm_dir() / 'masks.npy'
 

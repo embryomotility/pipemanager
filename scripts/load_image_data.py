@@ -66,6 +66,61 @@ def detection_image(
    
 
 
+def _load_burst_image(args):
+    """Worker: load one full-frame burst (no ROI cropping). Module-level for pickling."""
+    idx, ipath = args
+    I = NDTiff(ipath)
+    frames = np.array(I.A)  # (burst_size, H, W)
+    return idx, frames
+
+
+def struct_burst_image(
+        config: str,
+        image_type: str,
+        data_dir: str,
+        ipath: str = None,
+        **kwargs) -> None:
+    """Load all bursts as full-frame images and write them to shared memory.
+
+    Reads every frame from every burst in `data_dir` (no ROI cropping) and
+    writes the result as a memory-mapped numpy array with shape
+    (n_bursts, burst_size, H, W).
+
+    Args:
+        config: Path to the .ini config file (unused; accepted for CLI uniformity).
+        image_type: Imaging type key (unused; accepted for CLI uniformity).
+        data_dir: Root data directory containing the NDTiff burst files.
+        ipath: Output path for the saved array. Defaults to
+            `/dev/shm/image_data.npy` if not provided.
+    """
+    D = DataPtr(data_dir)
+    I = NDTiff(D(0))
+    n_bursts = len(D)
+    burst_size = I.stack_size
+    first_frame = np.array(I(0))
+    H, W = first_frame.shape[-2], first_frame.shape[-1]
+    dtype = first_frame.dtype
+
+    zpath = aux.path_tmp_image_data() if ipath is None else ipath
+    Z = npf.open_memmap(zpath, mode='w+', dtype=dtype,
+                        shape=(n_bursts, burst_size, H, W))
+
+    n_workers = min(os.cpu_count(), n_bursts)
+    work_items = [(idx, burst_ipath) for idx, burst_ipath in enumerate(D)]
+
+    with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as pool:
+        for idx, burst_data in tqdm(
+                pool.map(_load_burst_image, work_items),
+                total=n_bursts, desc='# Bursts processed:'):
+            Z[idx] = burst_data
+
+    Z.flush()
+    print(f'Saved to {zpath}')
+
+    zbytes = Z.nbytes / (1024**3)
+    print(f'Size of saved data: {zbytes:.2f} GB')
+
+
 def _load_burst(args):
     """Worker: load one burst and extract all ROIs. Module-level for pickling."""
     idx, ipath, rois, roi_y, roi_x = args

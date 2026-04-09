@@ -1,0 +1,145 @@
+#################   PROCESS  #################
+[data_info]
+script = "data_info"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+    "{instrument}",
+    "{strain}",
+    "{data}",
+    ""          # notes — not in .pipetags, user fills in Run Config
+]
+
+[embryo_detection]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "detect"
+	]
+
+[load_burst]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "load_burst"
+	]
+
+[embryo_stage_fold]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "stage_fold"
+	]
+
+[embryo_pixel_change]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "pixel_change"
+	]
+
+[embryo_stage_hatch]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "stage_hatch"
+	]
+
+
+#################   ANALYSIS  #################
+
+[embryo_motility_fit]
+script = "pipeline"
+tab = "analysis"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "motility_fit"
+	]
+
+#################   VALIDATION  #################
+[view_burst_data]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "view_burst"
+	]
+
+[load_image]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "load_image"
+	]
+
+[view_image_data]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "view_image"
+	]
+
+[update_validation]
+script = "pipeline"
+tab = "process"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = [
+	"-t", "{tag}",
+	"-d", "{data_dir}",
+	"-s", "update_validation"
+	]
+
+
+
+[validation_detection]
+script = "eog"
+tab = "validation"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = ["{data_dir}/validation/embryo_detection.png"]
+detach = true
+
+[validation_stage]
+script = "eog"
+tab = "validation"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = ["{data_dir}/validation/embryo_stage.png"]
+detach = true
+
+[validation_hatch]
+script = "eog"
+tab = "validation"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = ["{data_dir}/validation/embryo_hatch.png"]
+detach = true
+
+[validation_motility_fit]
+script = "eog"
+tab = "validation"
+consumes_any = ["embryo_bf","embryo_fl"]
+args = ["{data_dir}/results/motility_fit/mfit_000.svg"]
+detach = true

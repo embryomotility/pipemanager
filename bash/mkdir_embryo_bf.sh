@@ -111,8 +111,6 @@ mkdir -p $data_dir
 
 cd $data_dir
 
-cp $pipe_status .
-
 cat > .pipetags <<EOF
 tag = "${pipe_tag}"
 instrument = "${instrument}"
@@ -132,19 +130,16 @@ mkdir -p results/pixel_change
 mkdir -p validation
 mkdir -p logs
 
-ln -s $acq_dir acquisition
-
+[ -L acquisition ] || ln -s $acq_dir acquisition
 
 num_bfs=$(find acquisition/$pos -mindepth 1 -type d | wc -l)
 
 if [ $num_bfs -eq 1 ]
 then
-	bfptr=$(find acquisition/$pos -mindepth -type d)
-	ln -s $bfptr bf_pointer
-	
+	bfptr=$(find acquisition/$pos -mindepth 1 -type d)
+	[ -L bf_pointer ] || ln -s $bfptr bf_pointer
 else
-	ln -s acquisition/$pos bf_pointer
-
+	[ -L bf_pointer ] || ln -s acquisition/$pos bf_pointer
 fi
 
 

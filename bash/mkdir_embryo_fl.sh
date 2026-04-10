@@ -54,7 +54,7 @@ usage() {
 # Function to handle options and arguments
 handle_options() {
   local parsed
-  parsed=$(getopt -o a:i:s:d:h --long acquisition:,position:,instrument:,strain:,date:,clean-up,help -- "$@")
+  parsed=$(getopt -o a:i:s:d:h --long acquisition:,instrument:,strain:,date:,clean-up,help -- "$@")
   if [ $? -ne 0 ]; then
     usage
     exit 1
@@ -123,8 +123,6 @@ for dir in $acq_dir/pos_*; do
 	fi
 
 	cd $pos_dir
-	cp $pipe_status .
-
 	cat > .pipetags <<EOF
 tag = "${pipe_tag}"
 instrument = "${instrument}"

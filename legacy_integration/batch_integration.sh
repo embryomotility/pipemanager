@@ -73,7 +73,7 @@ if [ "$level" -ge 2 ]; then
     tail -n +2 "$csv_file" | while IFS=',' read -r acquisition_dir position scope strain date data_dir _rest; do
         dataset_dir="$ROOT/$scope/$strain/$data_dir"
         echo "==> Post-migration pipeline: $dataset_dir"
-        emotility_queue -d "$dataset_dir" load_burst stage_fold pixel_change stage_hatch motility_fit rm_burst
+        emotility_queue -d "$dataset_dir" motility_fit summarize
         if [ $? -ne 0 ]; then
             echo "Pipeline failed (post-migration) for $dataset_dir. Continuing..."
         fi
@@ -91,9 +91,13 @@ if [ "$level" -ge 0 ]; then
     tail -n +2 "$csv_file" | while IFS=',' read -r acquisition_dir position scope strain date data_dir _rest; do
         dataset_dir="$ROOT/$scope/$strain/$data_dir"
         echo "==> Validation: $dataset_dir"
+        pipeline -s load_burst -d "$dataset_dir"
+        if [ $? -ne 0 ]; then
+            echo "Pipeline failed (load_burst) for $dataset_dir. Continuing..."
+        fi
         pipeline -s update_validation -d "$dataset_dir"
         if [ $? -ne 0 ]; then
-            echo "Pipeline failed (validation) for $dataset_dir. Continuing..."
+            echo "Pipeline failed (update_validation) for $dataset_dir. Continuing..."
         fi
     done
 fi

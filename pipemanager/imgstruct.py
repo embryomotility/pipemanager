@@ -11,8 +11,9 @@ import io
 import contextlib
 import numpy as np
 import numpy.typing as npt
-from typing import Generator, Any
-    
+from typing import Generator, Any, Optional
+from pathlib import Path
+
 from ndstorage import Dataset
 
 def array_16bit_to_8bit(a,display_min=None,display_max=None):
@@ -47,6 +48,85 @@ class NDTiff():
     def __call__(self,idx):
         return array_16bit_to_8bit(self[idx])
     
+
+class NDTiffGrid:
+    """4-camera tiled NDTiff grid loader.
+
+    Loads a grid NDTiff acquisition and reconstructs each full frame by
+    concatenating 4 camera tiles into a 2×2 mosaic with configurable overlap
+    trimming. Camera order alternates between even and odd frames to account
+    for bidirectional scanning.
+
+    Args:
+        image_path: Path to the NDTiff grid directory (or a ``bf_pointer``
+            symlink that resolves to it).
+        overlap: Pixels to trim on each shared edge when stitching tiles
+            (default 40).
+        background: Optional ``(H, W)`` array to subtract from each raw frame
+            *before* 8-bit conversion.  When ``None`` no subtraction is done.
+    """
+
+    def __init__(
+        self,
+        image_path: str | Path,
+        overlap: int = 40,
+        background: Optional[np.ndarray] = None,
+    ) -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            raw = Dataset(str(image_path)).as_array()
+        # Expected shape: (4, N, tile_H, tile_W); squeeze out any singleton dims
+        # that ndstorage may add (e.g. channel axis).
+        while raw.ndim > 4 and raw.shape[0] == 1:
+            raw = np.squeeze(raw, axis=0)
+        self._A = raw  # shape (4, N, tile_H, tile_W)
+        self.overlap = overlap
+        self._background = background
+
+    def _get_raw(self, idx: int) -> np.ndarray:
+        """Return the raw (pre-8bit) stitched frame at *idx*.
+
+        Camera tile order alternates between even and odd frames to match
+        bidirectional scanning.
+        """
+        iorder = [0, 1, 2, 3] if idx % 2 == 0 else [3, 2, 1, 0]
+        ov = self.overlap
+        top = np.concatenate(
+            (
+                np.array(self._A[iorder[0], idx, :, :]),
+                np.array(self._A[iorder[3], idx, :, ov:]),
+            ),
+            axis=1,
+        )
+        bot = np.concatenate(
+            (
+                np.array(self._A[iorder[1], idx, ov:, :]),
+                np.array(self._A[iorder[2], idx, ov:, ov:]),
+            ),
+            axis=1,
+        )
+        img = np.concatenate((top, bot), axis=0)
+        if self._background is not None:
+            img = img.astype(np.float32) - self._background
+            img = np.clip(img, 0, None)
+        return img
+
+    def __getitem__(self, idx: int) -> np.ndarray:
+        """Return the stitched 8-bit frame at *idx*."""
+        return array_16bit_to_8bit(self._get_raw(idx))
+
+    def __len__(self) -> int:
+        return self.sequence_size()
+
+    def sequence_size(self) -> int:
+        """Total number of time-point frames."""
+        return int(self._A.shape[1])
+
+    def array_shape(self) -> tuple[int, int]:
+        """``(H, W)`` of the full stitched frame."""
+        tile_H = self._A.shape[2]
+        tile_W = self._A.shape[3]
+        return (2 * tile_H - self.overlap, 2 * tile_W - self.overlap)
+
 
 def iter_rois(
         I : NDTiff, 

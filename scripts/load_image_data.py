@@ -38,7 +38,7 @@ from tqdm import tqdm
 
 from pipemanager import aux,config_parser
 from pipemanager.dstruct import DataPtr
-from pipemanager.imgstruct import NDTiff
+from pipemanager.imgstruct import NDTiff, NDTiffGrid
 
 def detection_image(
         config: str,
@@ -348,6 +348,40 @@ def struct_burst_masks_square(
     print(f'Saved to {mpath}')
     mbytes = masks.nbytes / 1024
     print(f'Size of saved data: {mbytes:.2f} KB')
+
+
+def l1_background(
+        config: str,
+        image_type: str,
+        data_dir: str,
+        ipath: str = None,
+        num_bg_frames: int = 100,
+        **kwargs) -> None:
+    """Compute a background image from the first frames of the L1 NDTiffGrid and save to RAM.
+
+    Reads the NDTiff grid pointed to by ``<data_dir>/bf_pointer``, averages
+    the first ``num_bg_frames`` raw frames, and writes the result to *ipath*
+    (default: ``/dev/shm/l1_background.npy``).  The saved array has the same
+    dtype as the raw frames and shape ``(H, W)`` of the full stitched grid.
+
+    Args:
+        config: Path to the .ini config file (unused; accepted for CLI uniformity).
+        image_type: Imaging type key (unused; accepted for CLI uniformity).
+        data_dir: Root data directory; must contain a ``bf_pointer`` file or
+            symlink pointing to the NDTiff grid directory.
+        ipath: Output path for the background array.  Defaults to
+            ``/dev/shm/l1_background.npy`` if not provided.
+        num_bg_frames: Number of frames to average for background estimation
+            (default 100).
+    """
+    image_path = aux.path_bf_pointer(data_dir)
+    grid = NDTiffGrid(image_path)
+    n = min(num_bg_frames, grid.sequence_size())
+    frames = np.stack([grid._get_raw(i) for i in range(n)], axis=0)
+    bg = frames.mean(axis=0)
+    out = aux.path_tmp_l1_background() if ipath is None else ipath
+    np.save(out, bg)
+    print(f'Saved L1 background ({n} frames) to {out}')
 
 
 def rm_struct_burst_masks(

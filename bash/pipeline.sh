@@ -36,10 +36,11 @@ tmp_detection_path=/dev/shm/detection_image.npy
 tmp_burst_path=/dev/shm/burst_data.npy
 tmp_mask_path=/dev/shm/masks.npy
 tmp_image_path=/dev/shm/image_data.npy
+tmp_l1_bg_path=/dev/shm/l1_background.npy
  
 
 usage() {
-    echo "Usage: $0 -s <detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation> -d <data_dir> [-t <tag>] [-r]"
+    echo "Usage: $0 -s <detect|detect_l1|stage_fold|stage_hatch|pixel_change|motility_fit|track_l1|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation> -d <data_dir> [-t <tag>] [-r]"
     exit 1
 }
 
@@ -55,12 +56,12 @@ while getopts ":s:t:d:r" opt; do
 done
 
 if [[ -z "$subcmd" ]]; then
-    echo "Error: -s <subcommand> is required (detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|view_burst|update_validation)"
+    echo "Error: -s <subcommand> is required (detect|stage_fold|stage_hatch|pixel_change|motility_fit|summarize|load_burst|rm_burst|view_burst|update_validation)"
     usage
 fi
 
-if [[ "$subcmd" != "detect" && "$subcmd" != "stage_fold" && "$subcmd" != "stage_hatch" && "$subcmd" != "pixel_change" && "$subcmd" != "motility_fit" && "$subcmd" != "load_burst" && "$subcmd" != "rm_burst" && "$subcmd" != "load_image" && "$subcmd" != "rm_image" && "$subcmd" != "view_burst" && "$subcmd" != "view_image" && "$subcmd" != "update_validation" ]]; then
-    echo "Error: unknown subcommand '$subcmd' (expected: detect|stage_fold|stage_hatch|pixel_change|motility_fit|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation)"
+if [[ "$subcmd" != "detect" && "$subcmd" != "detect_l1" && "$subcmd" != "stage_fold" && "$subcmd" != "stage_hatch" && "$subcmd" != "pixel_change" && "$subcmd" != "motility_fit" && "$subcmd" != "summarize" && "$subcmd" != "track_l1" && "$subcmd" != "load_burst" && "$subcmd" != "rm_burst" && "$subcmd" != "load_image" && "$subcmd" != "rm_image" && "$subcmd" != "view_burst" && "$subcmd" != "view_image" && "$subcmd" != "update_validation" ]]; then
+    echo "Error: unknown subcommand '$subcmd' (expected: detect|detect_l1|stage_fold|stage_hatch|pixel_change|motility_fit|summarize|track_l1|load_burst|rm_burst|load_image|rm_image|view_burst|view_image|update_validation)"
     usage
 fi
 
@@ -116,8 +117,47 @@ case "$subcmd" in
         ;;
     
     motility_fit)
-        
+
 	run_embryo_motility_fit -d $data_dir --config $cfg -m run
+        ;;
+
+    detect_l1)
+        l1_model_path=$(cfg_get l1_model_path)
+        l1_roi_x=$(cfg_get l1_roi_x)
+        l1_roi_y=$(cfg_get l1_roi_y)
+        l1_threshold=$(cfg_get l1_detection_threshold)
+        l1_script="$(dirname "$(dirname "$(dirname "$0")")")/l1-tracking/scripts/l1_detection.py"
+
+        load_image_data -t $tag -d $data_dir -m l1_background -o $tmp_l1_bg_path
+        python3 "$l1_script" -m detect -d $data_dir \
+            --model_path $l1_model_path \
+            --roi_x $l1_roi_x \
+            --roi_y $l1_roi_y \
+            --threshold $l1_threshold \
+            --background $tmp_l1_bg_path
+        ;;
+
+    track_l1)
+        l1_max_dist=$(cfg_get l1_max_dist)
+        l1_max_missed=$(cfg_get l1_max_missed)
+        l1_area_ratio=$(cfg_get l1_area_ratio)
+        l1_dt=$(cfg_get l1_dt)
+        l1_px_um=$(cfg_get l1_px_um)
+        l1_larva_label=$(cfg_get l1_larva_label)
+        l1_script="$(dirname "$(dirname "$(dirname "$0")")")/l1-tracking/scripts/run_l1_tracking.py"
+
+        python3 "$l1_script" -m run -d $data_dir \
+            --max_dist $l1_max_dist \
+            --max_missed $l1_max_missed \
+            --area_ratio $l1_area_ratio \
+            --dt $l1_dt \
+            --px_um $l1_px_um \
+            --larva_label $l1_larva_label
+        ;;
+
+    summarize)
+        script_dir="$(dirname "$(dirname "$0")")/scripts"
+        python3 "$script_dir/summarize.py" -m run -d $data_dir -c $cfg -t $tag
         ;;
 
 

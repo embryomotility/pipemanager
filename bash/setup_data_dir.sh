@@ -8,6 +8,7 @@
 #
 # Subcommands  : embryo_bf   Run mkdir_embryo_bf (bright field pipeline)
 #                embryo_fl   Run mkdir_embryo_fl (fluorescence pipeline)
+#                l1_bf       Run mkdir_l1_bf (L1 bright field pipeline)
 #
 # Args          : <subcommand> [options...]
 #                 All options after the subcommand are forwarded to the
@@ -19,10 +20,9 @@
 #
 # Example       : setup_data_dir.sh embryo_bf -a my_acq -i scope1 -s N2 -d 20191205
 #               : setup_data_dir.sh embryo_fl -a my_acq -i scope1 -s N2 -d 20191205
+#               : setup_data_dir.sh l1_bf -a my_acq -i scope1 -s N2 -d 20191205
 ###################################################################
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN_DIR="$SCRIPT_DIR/../bin"
 
 usage() {
     echo "Usage: $0 <embryo_bf|embryo_fl> [options...]"
@@ -30,8 +30,9 @@ usage() {
     echo "Subcommands:"
     echo "  embryo_bf   Set up bright field data directory (mkdir_embryo_bf)"
     echo "  embryo_fl   Set up fluorescence data directory (mkdir_embryo_fl)"
+    echo "  l1_bf       Set up L1 bright field data directory (mkdir_l1_bf)"
     echo ""
-    echo "Run '$0 embryo_bf --help' or '$0 embryo_fl --help' for subcommand options."
+    echo "Run '$0 embryo_bf --help', '$0 embryo_fl --help', or '$0 l1_bf --help' for subcommand options."
     exit 1
 }
 
@@ -45,16 +46,19 @@ shift
 
 case "$subcmd" in
     embryo_bf)
-        bash "$BIN_DIR/mkdir_embryo_bf" "$@"
+        mkdir_embryo_bf "$@"
         ;;
     embryo_fl)
-        bash "$BIN_DIR/mkdir_embryo_fl" "$@"
+        mkdir_embryo_fl "$@"
+        ;;
+    l1_bf)
+        mkdir_l1_bf "$@"
         ;;
     -h|--help)
         usage
         ;;
     *)
-        echo "Error: unknown subcommand '$subcmd' (expected: embryo_bf|embryo_fl)"
+        echo "Error: unknown subcommand '$subcmd' (expected: embryo_bf|embryo_fl|l1_bf)"
         usage
         ;;
 esac

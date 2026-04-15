@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 
 EMOTILITY_CFG = os.getenv("EMOTILITY_CFG", "")
-ROOT_DATA_DIR = os.getenv("EMOTILITY_ROOT_DATA", "")
+ROOT_DATA_DIR = os.getenv("EMOTILITY_DATA", "")
 
 if EMOTILITY_CFG:
     _cfg_path = Path(EMOTILITY_CFG)

@@ -28,7 +28,7 @@
 #               : emotility_queue.sh -d /data/experiment_01 -t embryo_bf load_burst stage_fold stage_hatch
 ###################################################################
 
-FULL_QUEUE=(detect load_burst stage_fold pixel_change stage_hatch motility_fit rm_burst)
+FULL_QUEUE=(detect load_burst stage_fold pixel_change stage_hatch motility_fit summarize rm_burst)
 
 data_dir=""
 tag=""

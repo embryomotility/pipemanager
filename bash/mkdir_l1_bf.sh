@@ -149,7 +149,7 @@ cd $l1_dir
 
 mkdir -p processing
 mkdir -p processing/rois
-mkdir -p processing/mask
+mkdir -p processing/masks
 mkdir -p processing/labels
 
 mkdir -p results

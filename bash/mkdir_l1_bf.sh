@@ -159,6 +159,7 @@ mkdir -p validation/masks
 
 [ -L acquisition ] || ln -s $acq_dir acquisition
 
-[ -L bf_pointer ] || ln -s acquisition/l1/$pos bf_pointer
+l1_sub_dir=$(ls -d acquisition/l1/$pos/*/ 2>/dev/null | head -1)
+[ -L bf_pointer ] || ln -s "$l1_sub_dir" bf_pointer
 
 cd $cwd

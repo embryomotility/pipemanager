@@ -21,7 +21,8 @@ MESSAGE=$(cat)  # reads stdin
 exec 200>/tmp/acq-trigger.lock
 flock -x 200
 
-source $HOME/.venv/embryo-motility/bin/activate
+source $HOME/.acq-trigger.env
+source $HOME/.venv/embryomotility/bin/activate
 
 ROOT_ACQ=$EMOTILITY_ACQ
 

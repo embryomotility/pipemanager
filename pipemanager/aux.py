@@ -54,8 +54,48 @@ def path_rois(dataset_dir: Path) -> Path:
     return fout
 
 
+def path_rois_frame(idx: int, dataset_dir: Path) -> Path:
+    """Return the path to the per-frame ROI file at index *idx*.
+
+    Parameters
+    ----------
+    idx : int
+        Frame index.
+    dataset_dir : Path
+        Root data directory.
+
+    Returns
+    -------
+    Path
+        ``<dataset_dir>/processing/rois/rois_{idx:04d}.npy``
+    """
+    fout = Path(dataset_dir) / 'processing' / 'rois' / f'rois_{idx:04d}.npy'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
 def path_masks(dataset_dir: Path) -> Path:
     fout = Path(dataset_dir) / 'processing' / 'masks.npy'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_masks_frame(idx: int, dataset_dir: Path) -> Path:
+    """Return the path to the per-frame mask JSON file at index *idx*.
+
+    Parameters
+    ----------
+    idx : int
+        Frame index.
+    dataset_dir : Path
+        Root data directory.
+
+    Returns
+    -------
+    Path
+        ``<dataset_dir>/processing/masks/masks_{idx:04d}.json``
+    """
+    fout = Path(dataset_dir) / 'processing' / 'masks' / f'masks_{idx:04d}.json'
     fout.parent.mkdir(parents=True, exist_ok=True)
     return fout
 
@@ -128,6 +168,97 @@ def path_pixel_background(idx: int, dataset_dir: Path) -> Path:
 
 def path_plot_motility_fit(idx: int, dataset_dir: Path) -> Path:
     fout = Path(dataset_dir) / 'results' / 'motility_fit' / f'mfit_{idx:03d}.svg'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_trajectories(dataset_dir: Path) -> Path:
+    """Return the path to the per-frame trajectory CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'trajectories.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_trajectories_linked(dataset_dir: Path) -> Path:
+    """Return the path to the link-corrected trajectory CSV (working copy)."""
+    fout = Path(dataset_dir) / 'processing' / 'trajectories_linked.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_skeletons_linked(dataset_dir: Path) -> Path:
+    """Return the path to the link-corrected skeleton-points CSV (working copy)."""
+    fout = Path(dataset_dir) / 'processing' / 'skeletons_linked.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_metrics_linked(dataset_dir: Path) -> Path:
+    """Return the path to the link-corrected per-track metrics CSV (working copy)."""
+    fout = Path(dataset_dir) / 'processing' / 'metrics_linked.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_tracklet_links(dataset_dir: Path) -> Path:
+    """Return the path to the manual tracklet-link corrections JSON."""
+    fout = Path(dataset_dir) / 'processing' / 'tracklet_links.json'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_tracklet_swaps(dataset_dir: Path) -> Path:
+    """Return the path to the manual track-swap corrections JSON."""
+    fout = Path(dataset_dir) / 'processing' / 'tracklet_swaps.json'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_worm_index(dataset_dir: Path) -> Path:
+    """Return the path to the aggregated worm-identity index CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'worm_index.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_worm_tracks(dataset_dir: Path) -> Path:
+    """Return the path to the worm-keyed trajectory CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'worm_tracks.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_skeletons_csv(dataset_dir: Path) -> Path:
+    """Return the path to the per-frame skeleton-points CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'skeletons.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_metrics(dataset_dir: Path) -> Path:
+    """Return the path to the per-track summary metrics CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'metrics.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_occlusions(dataset_dir: Path) -> Path:
+    """Return the path to the collision-event CSV."""
+    fout = Path(dataset_dir) / 'processing' / 'occlusions.csv'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_validation_tracking(dataset_dir: Path) -> Path:
+    """Return the path to the tracking validation image."""
+    fout = Path(dataset_dir) / 'validation' / 'tracking.png'
+    fout.parent.mkdir(parents=True, exist_ok=True)
+    return fout
+
+
+def path_validation_worm_tracks(dataset_dir: Path) -> Path:
+    """Return the path to the per-worm trajectory validation figure."""
+    fout = Path(dataset_dir) / 'validation' / 'worm_tracks.svg'
     fout.parent.mkdir(parents=True, exist_ok=True)
     return fout
 

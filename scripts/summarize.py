@@ -102,6 +102,8 @@ def run(
 
         fold_val = int(fold_row[fold_col].iloc[0]) if not fold_row.empty else None
         hatch_val = int(hatch_row[hatch_col].iloc[0]) if not hatch_row.empty else None
+        discard_val = int(hatch_row['process_discard'].iloc[0]) \
+            if not hatch_row.empty and 'process_discard' in hatch_row.columns else 0
 
         rows.append({
             'embryo': idx,
@@ -118,7 +120,7 @@ def run(
             'cv0': fit_row['cv0'],
             'cv1': fit_row['cv1'],
             'cv2': fit_row['cv2'],
-            'process_discard': 0,
+            'process_discard': discard_val,
             'analysis_flag': int(fit_row['fit_flag']) if 'fit_flag' in fit_row.index else 0,
         })
 
